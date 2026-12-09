@@ -1,0 +1,403 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Academia ICB</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra superior con pestañas (Estudiar · Examen · Errores · Simulador); contenido en una columna de ~920px; tarjetas solo para preguntas y el simulador */
+:root{
+  --bg:#f3f5f8;--surface:#ffffff;--ink:#14202e;--muted:#5a6878;--line:#d9e0e8;--soft:#e9eef3;
+  --accent:#0f6e6a;--accent-ink:#ffffff;--up:#12805c;--down:#c23b3b;--warn:#a86a12;
+  --up-bg:#e3f4ec;--down-bg:#fbe7e7;--grid:#e6ebf0;
+  --f-disp:"Sora",system-ui,sans-serif;--f-body:"Inter",system-ui,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1319;--surface:#141c24;--ink:#e4ebf2;--muted:#93a1b0;--line:#26333f;--soft:#1b2530;
+  --accent:#3fb8b0;--accent-ink:#06201f;--up:#3ccf91;--down:#f06a6a;--warn:#e0a542;
+  --up-bg:#123326;--down-bg:#3a1919;--grid:#1e2833;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1319;--surface:#141c24;--ink:#e4ebf2;--muted:#93a1b0;--line:#26333f;--soft:#1b2530;
+  --accent:#3fb8b0;--accent-ink:#06201f;--up:#3ccf91;--down:#f06a6a;--warn:#e0a542;
+  --up-bg:#123326;--down-bg:#3a1919;--grid:#1e2833;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:960px;margin:0 auto;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{font-family:var(--f-disp);font-weight:700;font-size:1.1rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.brand span{color:var(--accent)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{font-weight:500;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px}
+nav a:hover{background:var(--soft);color:var(--ink)}
+nav a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.wrap{max-width:960px;margin:0 auto;padding-block:24px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1,h2,h3{font-family:var(--f-disp);letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.15}
+h2{font-size:1.25rem}
+h3{font-size:1.02rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:9px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:flex;flex-wrap:wrap;gap:22px}
+.stat b{display:block;font-family:var(--f-num);font-size:1.35rem;font-weight:500}
+.stat span{font-size:.8rem;color:var(--muted)}
+/* Áreas y módulos */
+.area{display:grid;gap:10px}
+.area-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mod{display:grid;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink);min-width:0}
+.mod:hover{border-color:var(--accent)}
+.mod .c{font-size:.78rem;color:var(--muted)}
+.bar{height:5px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.mod .meta{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:18px;color:var(--muted)}
+/* Lecciones */
+.tabs{display:flex;gap:6px}
+.tabs button{border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lec{display:grid;gap:8px;max-width:68ch}
+.lec + .lec{border-top:1px solid var(--line);padding-top:16px}
+.clave{background:var(--soft);border-radius:8px;padding:10px 14px;margin:0;display:grid;gap:4px;list-style:none}
+.clave li::before{content:"› ";color:var(--accent);font-weight:700}
+/* Preguntas */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px;min-width:0}
+.q-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.q-text{font-size:1.06rem;font-weight:500;line-height:1.5}
+.ops{display:grid;gap:8px}
+.op{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:10px 12px;cursor:pointer;min-width:0}
+.op:hover:not(:disabled){border-color:var(--accent)}
+.op .l{font-family:var(--f-num);font-weight:500;width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:var(--soft)}
+.op.ok{border-color:var(--up);background:var(--up-bg)}
+.op.ok .l{background:var(--up);color:var(--surface)}
+.op.bad{border-color:var(--down);background:var(--down-bg)}
+.op.bad .l{background:var(--down);color:var(--surface)}
+.op:disabled{cursor:default}
+.exp{border-left:3px solid var(--accent);padding:4px 0 4px 12px;display:grid;gap:4px}
+.exp small{color:var(--muted)}
+.lvl{font-family:var(--f-num)}
+.pbar{height:4px;background:var(--soft);border-radius:2px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.review{display:grid;gap:8px}
+.review details{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+.review summary{cursor:pointer}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px}
+.tag.ok{background:var(--up-bg);color:var(--up)}
+.tag.bad{background:var(--down-bg);color:var(--down)}
+.form{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.form label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+.form select,.form input,.form textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.chk{display:flex!important;gap:8px;align-items:flex-start;color:var(--ink)!important;font-size:.9rem!important}
+.chk input{margin-top:3px}
+/* Simulador */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+@media (max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0;align-content:start}
+.tick{display:flex;gap:6px;flex-wrap:wrap}
+.tick button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:left;display:grid;line-height:1.2}
+.tick button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tick small{font-family:var(--f-num);font-size:.78rem}
+canvas{width:100%;display:block}
+.news{border-left:3px solid var(--warn);padding:6px 10px;background:var(--soft);border-radius:0 8px 8px 0;font-size:.9rem}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:.76rem}
+.up{color:var(--up)}.down{color:var(--down)}
+.note{font-size:.82rem;color:var(--muted)}
+.err{color:var(--down);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="#inicio">Academia <span>ICB</span></a>
+  <nav id="nav">
+    <a href="#inicio">Estudiar</a><a href="#examen">Examen</a><a href="#errores">Mis errores</a><a href="#simulador">Simulador</a>
+  </nav>
+</div></header>
+<main class="wrap" id="app"><p class="muted">Cargando el material…</p></main>
+
+<script>
+/* Desbloqueo con contraseña: los datos están cifrados (openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256) */
+async function descifrar(buf,pass){
+  const u=new Uint8Array(buf);if(String.fromCharCode(...u.slice(0,8))!=="Salted__")throw new Error("formato");
+  const salt=u.slice(8,16),ct=u.slice(16);
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},base,384));
+  const key=await crypto.subtle.importKey("raw",bits.slice(0,32),"AES-CBC",false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-CBC",iv:bits.slice(32,48)},key,ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function cargarCifrado(files,pass){const bufs=await Promise.all(files.map(f=>fetch(f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));return Promise.all(bufs.map(b=>b?descifrar(b,pass):null))}
+function pedirClave(onOk){
+  let guard=null;try{guard=localStorage.getItem("icb-clave")}catch(e){}
+  const tryPass=async(p,box,err)=>{try{const r=await onOk(p);if(r===false)throw 0;try{if(box&&box.querySelector("#recordar").checked)localStorage.setItem("icb-clave",p)}catch(e){}}catch(e){if(err)err.textContent="Contraseña incorrecta. Revisa mayúsculas y espacios.";else show()}};
+  function show(){const app=document.getElementById("app");app.innerHTML=`<form class="form" id="lk" style="max-width:420px"><h2>Academia privada</h2><p class="muted">Este material es de tus cursos del ICB. Escribe tu contraseña para abrirlo.</p><label>Contraseña<input id="pw" type="password" autocomplete="current-password"></label><label class="chk"><input type="checkbox" id="recordar" checked> Recordar en este dispositivo</label><button class="btn pri">Entrar</button><p class="err" id="pe"></p></form>`;
+    document.getElementById("lk").onsubmit=e=>{e.preventDefault();tryPass(document.getElementById("pw").value,document.getElementById("lk"),document.getElementById("pe"))};document.getElementById("pw").focus()}
+  if(guard)tryPass(guard,null,null);else show();
+}
+
+const AREAS=[
+  {file:"data/1-mercado.enc",nombre:"Mercado e instrumentos"},
+  {file:"data/2-finanzas.enc",nombre:"Renta fija, finanzas y análisis fundamental"},
+  {file:"data/3-tecnico.enc",nombre:"Análisis técnico"},
+  {file:"data/4-derivados.enc",nombre:"Derivados, forex, cripto y psicología"},
+  {file:"data/5-pedra.enc",nombre:"Entrenamiento Pedra: decidir como analista"}
+];
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LET="ABCD";
+let DATA=[]; // [{area, nombre, modulos:[...]}]
+const MODS={}; // id -> modulo (con area)
+/* ---------- progreso (solo en este navegador) ---------- */
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let PROG=load("icb-prog",{a:{}}); // a[qid]={ok:bool,n:int}
+function mark(qid,ok){const r=PROG.a[qid]||{ok:false,n:0};r.ok=ok;r.n++;PROG.a[qid]=r;save("icb-prog",PROG)}
+function modStats(m){let hechas=0,bien=0;m.preguntas.forEach((p,i)=>{const r=PROG.a[m.id+"#"+i];if(r){hechas++;if(r.ok)bien++}});return{hechas,bien,total:m.preguntas.length}}
+function allQs(){const out=[];DATA.forEach(a=>a.modulos.forEach(m=>m.preguntas.forEach((p,i)=>out.push({...p,qid:m.id+"#"+i,mod:m}))));return out}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+async function boot(){pedirClave(async p=>{let res;try{res=await cargarCifrado(AREAS.map(a=>a.file),p)}catch(e){return false}if(!res.some(Boolean))return false;arrancar(res)})}
+function arrancar(res){
+  DATA=res.map((d,i)=>({nombre:(d&&d.area)||AREAS[i].nombre,modulos:(d&&Array.isArray(d.modulos))?d.modulos:[],ok:!!d}));
+  DATA.forEach(a=>a.modulos.forEach(m=>{m.area=a.nombre;MODS[m.id]=m}));
+  route();
+}
+window.addEventListener("hashchange",route);
+function route(){
+  const h=location.hash.slice(1)||"inicio";
+  document.querySelectorAll("#nav a").forEach(a=>{const t=a.getAttribute("href").slice(1);a.toggleAttribute("aria-current",h===t||(t==="inicio"&&h.startsWith("m-")));if(a.hasAttribute("aria-current"))a.setAttribute("aria-current","page")});
+  window.scrollTo(0,0);
+  if(h.startsWith("m-")&&MODS[h.slice(2)])return viewModulo(MODS[h.slice(2)]);
+  if(h==="examen")return viewExamen();
+  if(h==="errores")return viewErrores();
+  if(h==="simulador")return viewSim();
+  viewInicio();
+}
+/* ---------- Inicio ---------- */
+function viewInicio(){
+  const qs=allQs();const hechas=qs.filter(q=>PROG.a[q.qid]).length;const bien=qs.filter(q=>PROG.a[q.qid]?.ok).length;
+  const nm=DATA.reduce((s,a)=>s+a.modulos.length,0);
+  let h=`<section style="display:grid;gap:12px">
+    <p class="eyebrow">Tus cursos del ICB, para estudiar y practicar</p>
+    <h1>Aprende, contesta y aplica</h1>
+    <p class="muted" style="max-width:64ch">Cada módulo resume lo que viste en IBUR, IPRO61, FIN 23 y los libros de la carpeta, con preguntas de opción múltiple que explican la respuesta. El simulador te deja aplicarlo con dinero ficticio.</p>
+    <div class="stats"><div class="stat"><b>${nm}</b><span>módulos</span></div><div class="stat"><b>${qs.length}</b><span>preguntas</span></div><div class="stat"><b>${hechas}</b><span>respondidas</span></div><div class="stat"><b>${hechas?Math.round(bien/hechas*100):0}%</b><span>aciertos</span></div></div>
+  </section>`;
+  DATA.forEach(a=>{
+    h+=`<section class="area"><div class="area-h"><h2>${esc(a.nombre)}</h2><span class="muted num">${a.modulos.length} módulos</span></div>`;
+    if(!a.modulos.length){h+=`<p class="empty">Este tema todavía se está preparando.</p></section>`;return}
+    h+=`<div class="mods">`+a.modulos.map(m=>{const s=modStats(m);const pct=s.total?Math.round(s.hechas/s.total*100):0;
+      return `<a class="mod" href="#m-${esc(m.id)}"><h3>${esc(m.titulo)}</h3><span class="c">${esc(m.curso||"")}</span><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${s.hechas}/${s.total} preguntas</span><span>${s.hechas?Math.round(s.bien/s.hechas*100)+"% bien":"sin empezar"}</span></div></a>`}).join("")+`</div></section>`;
+  });
+  $("#app").innerHTML=h;
+}
+/* ---------- Módulo ---------- */
+function viewModulo(m){
+  const s=modStats(m);
+  $("#app").innerHTML=`<section style="display:grid;gap:8px"><a href="#inicio" class="muted">← Todos los módulos</a><p class="eyebrow">${esc(m.area)}</p><h1>${esc(m.titulo)}</h1><p class="muted">${esc(m.curso||"")} · ${s.total} preguntas · ${s.hechas} respondidas</p></section>
+  <div class="tabs" role="tablist"><button role="tab" id="t-lec" aria-selected="true">Lecciones</button><button role="tab" id="t-prac" aria-selected="false">Practicar</button></div>
+  <div id="mbody"></div>`;
+  const lec=()=>{$("#t-lec").setAttribute("aria-selected","true");$("#t-prac").setAttribute("aria-selected","false");
+    $("#mbody").innerHTML=(m.lecciones||[]).map(l=>`<article class="lec"><h2>${esc(l.t)}</h2>${(l.p||[]).map(p=>`<p>${esc(p)}</p>`).join("")}${(l.clave&&l.clave.length)?`<ul class="clave">${l.clave.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:""}</article>`).join("")+`<div><button class="btn pri" id="go">Practicar este módulo</button></div>`;
+    $("#go").onclick=prac};
+  const prac=()=>{$("#t-prac").setAttribute("aria-selected","true");$("#t-lec").setAttribute("aria-selected","false");
+    const qs=shuffle(m.preguntas.map((p,i)=>({...p,qid:m.id+"#"+i,mod:m})));
+    quiz($("#mbody"),qs,{titulo:m.titulo,again:prac})};
+  $("#t-lec").onclick=lec;$("#t-prac").onclick=prac;lec();
+}
+/* ---------- Motor de preguntas ---------- */
+function quiz(box,qs,opt){
+  let i=0,score=0;const log=[];
+  if(!qs.length){box.innerHTML=`<p class="empty">No hay preguntas para mostrar.</p>`;return}
+  function show(){
+    const q=qs[i];const order=shuffle([0,1,2,3]);let answered=false;
+    box.innerHTML=`<div class="pbar"><i style="width:${i/qs.length*100}%"></i></div>
+    <article class="q"><div class="q-top"><span class="num">Pregunta ${i+1} de ${qs.length}</span><span>${esc(q.mod?.titulo||"")} · <span class="lvl">${"●".repeat(q.nivel||1)}${"○".repeat(3-(q.nivel||1))}</span></span></div>
+    <p class="q-text">${esc(q.q)}</p>
+    <div class="ops">${order.map((o,k)=>`<button class="op" data-o="${o}"><span class="l">${LET[k]}</span><span>${esc(q.op[o])}</span></button>`).join("")}</div>
+    <div id="fb"></div></article>`;
+    const pick=btn=>{if(answered)return;answered=true;const o=+btn.dataset.o;const ok=o===q.ok;if(ok)score++;mark(q.qid,ok);log.push({q,o,ok});
+      box.querySelectorAll(".op").forEach(b=>{b.disabled=true;if(+b.dataset.o===q.ok)b.classList.add("ok");else if(b===btn)b.classList.add("bad")});
+      $("#fb",box).innerHTML=`<div class="exp"><strong class="${ok?"up":"down"}">${ok?"Correcto":"Incorrecto"}</strong><p>${esc(q.exp)}</p>${q.fuente?`<small>Fuente: ${esc(q.fuente)}</small>`:""}</div><div class="row" style="margin-top:12px"><button class="btn pri" id="nx">${i+1<qs.length?"Siguiente":"Ver resultado"}</button><span class="note">Tecla Enter</span></div>`;
+      $("#nx",box).onclick=next;$("#nx",box).focus()};
+    box.querySelectorAll(".op").forEach(b=>b.onclick=()=>pick(b));
+    box._key=e=>{if(e.target.matches("input,textarea,select"))return;const k=e.key.toUpperCase();const idx="ABCD".indexOf(k)>=0?"ABCD".indexOf(k):"1234".indexOf(k);if(!answered&&idx>=0){pick(box.querySelectorAll(".op")[idx])}else if(answered&&e.key==="Enter"){e.preventDefault();next()}};
+  }
+  function next(){i++;if(i<qs.length)show();else end()}
+  function end(){document.removeEventListener("keydown",handler);
+    const pct=Math.round(score/qs.length*100);
+    box.innerHTML=`<article class="q"><p class="eyebrow">Resultado</p><h2 class="num">${score} de ${qs.length} · ${pct}%</h2><p class="muted">${pct>=80?"Muy bien: dominas este tema.":pct>=60?"Bien. Repasa las que fallaste.":"Conviene releer las lecciones y volver a intentar."}</p>
+    <div class="row"><button class="btn pri" id="again">Otra vez</button><a class="btn" href="#errores">Repasar mis errores</a><a class="btn" href="#inicio">Volver</a></div></article>
+    <div class="review">${log.map((r,k)=>`<details${r.ok?"":" open"}><summary><span class="tag ${r.ok?"ok":"bad"}">${r.ok?"Bien":"Mal"}</span> ${esc(r.q.q)}</summary><p style="margin-top:6px"><b>Respuesta:</b> ${esc(r.q.op[r.q.ok])}</p>${r.ok?"":`<p class="down">Elegiste: ${esc(r.q.op[r.o])}</p>`}<p class="muted">${esc(r.q.exp)}</p></details>`).join("")}</div>`;
+    $("#again",box).onclick=opt.again};
+  const handler=e=>box._key&&box._key(e);
+  document.removeEventListener("keydown",window._qh||(()=>{}));window._qh=handler;document.addEventListener("keydown",handler);
+  show();
+}
+/* ---------- Examen ---------- */
+function viewExamen(){
+  $("#app").innerHTML=`<section style="display:grid;gap:8px"><p class="eyebrow">Modo examen</p><h1>Examen mezclado</h1><p class="muted">Preguntas al azar de los temas que elijas, como en un parcial.</p></section>
+  <form class="form" id="fx"><div style="display:grid;gap:6px">${DATA.map((a,i)=>`<label class="chk"><input type="checkbox" id="ex-a${i}" ${a.modulos.length?"checked":"disabled"}> ${esc(a.nombre)} <span class="muted num">(${a.modulos.reduce((s,m)=>s+m.preguntas.length,0)})</span></label>`).join("")}</div>
+  <div class="row"><label>Cantidad<select id="ex-n"><option>10</option><option selected>20</option><option>40</option></select></label><label>Nivel<select id="ex-l"><option value="0">Todos</option><option value="1">Básico</option><option value="2">Intermedio</option><option value="3">Avanzado</option></select></label></div>
+  <div><button class="btn pri">Empezar examen</button></div><p class="err" id="ex-e"></p></form><div id="xbody"></div>`;
+  $("#fx").onsubmit=e=>{e.preventDefault();
+    const areas=DATA.filter((a,i)=>$("#ex-a"+i).checked);const lv=+$("#ex-l").value;
+    let qs=[];areas.forEach(a=>a.modulos.forEach(m=>m.preguntas.forEach((p,i)=>{if(!lv||p.nivel===lv)qs.push({...p,qid:m.id+"#"+i,mod:m})})));
+    if(!qs.length){$("#ex-e").textContent="No hay preguntas con esa combinación. Elige otro tema o nivel.";return}
+    qs=shuffle(qs).slice(0,+$("#ex-n").value);$("#fx").hidden=true;
+    quiz($("#xbody"),qs,{titulo:"Examen",again:viewExamen})};
+}
+/* ---------- Errores ---------- */
+function viewErrores(){
+  const qs=allQs().filter(q=>PROG.a[q.qid]&&!PROG.a[q.qid].ok);
+  $("#app").innerHTML=`<section style="display:grid;gap:8px"><p class="eyebrow">Repaso</p><h1>Mis errores</h1><p class="muted">${qs.length?`Tienes ${qs.length} preguntas que respondiste mal la última vez. Cuando las aciertes, salen de esta lista.`:"No tienes errores pendientes. Cuando falles una pregunta, aparece acá para repasarla."}</p></section><div id="ebody"></div>
+  <div class="row"><button class="btn" id="reset">Borrar todo mi progreso</button><span class="note" id="rs"></span></div>`;
+  if(qs.length)quiz($("#ebody"),shuffle(qs),{titulo:"Errores",again:viewErrores});
+  let armed=false;$("#reset").onclick=()=>{if(!armed){armed=true;$("#rs").textContent="Toca de nuevo para confirmar: se borran tus respuestas de este navegador.";return}PROG={a:{}};save("icb-prog",PROG);viewErrores()};
+}
+
+/* =================== SIMULADOR =================== */
+const INSTR=[
+  {s:"PTRA",n:"Petrolera Austral",tipo:"Acción · energía",p0:24,vol:.024,drift:.0006,beta:{petroleo:1.4,riesgo:-1,global:.6}},
+  {s:"BAND",n:"Banco Andino",tipo:"Acción · bancos",p0:9.5,vol:.028,drift:.0004,beta:{riesgo:-1.5,inflacion:1,global:.5}},
+  {s:"GL5",n:"ETF Global 500",tipo:"ETF · acciones EE.UU.",p0:52,vol:.010,drift:.0004,beta:{global:1,tasas:-.7}},
+  {s:"BS30",n:"Bono Soberano 2030",tipo:"Bono en dólares",p0:63,vol:.009,drift:.0003,beta:{riesgo:-1.2,tasas:-.4},cupon:.05},
+  {s:"ORO",n:"ETF de Oro",tipo:"Materia prima",p0:31,vol:.011,drift:.0002,beta:{global:-.3,tasas:-.6,geo:1}}
+];
+const EVENTOS=[
+  {t:"El dato de inflación salió más bajo de lo esperado.",f:{inflacion:-1,riesgo:.6}},
+  {t:"El riesgo país sube por dudas sobre las elecciones.",f:{riesgo:-1.2}},
+  {t:"El riesgo país baja tras un acuerdo con el FMI.",f:{riesgo:1.2}},
+  {t:"La Reserva Federal sube la tasa más de lo esperado.",f:{tasas:-1.2,global:-.6}},
+  {t:"La Reserva Federal recorta la tasa.",f:{tasas:1,global:.6}},
+  {t:"El petróleo salta por tensiones en Medio Oriente.",f:{petroleo:1.5,geo:1.2,global:-.4}},
+  {t:"El petróleo cae por exceso de oferta.",f:{petroleo:-1.4}},
+  {t:"Wall Street tiene su mejor semana del año.",f:{global:1.1}},
+  {t:"Venta masiva en bolsas del mundo por temor a recesión.",f:{global:-1.4,geo:.6}},
+  {t:"El Banco Central baja encajes y sube el crédito.",f:{inflacion:.6,riesgo:.4}},
+  {t:"Paro general y tensión política en el Congreso.",f:{riesgo:-.8}}
+];
+const DAYS=320,START=120,COM=.005,CTA=.04/365;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function genMarket(seed){
+  const r=rng(seed);const ev={};
+  for(let d=10;d<DAYS;d++)if(r()<.035)ev[d]=Math.floor(r()*EVENTOS.length);
+  const series={};
+  INSTR.forEach(ins=>{let c=ins.p0*(0.85+r()*.3);const out=[];let regime=0;
+    for(let d=0;d<DAYS;d++){
+      if(r()<.02)regime=(r()-.5)*.004;
+      let shock=0;if(ev[d]!==undefined){const f=EVENTOS[ev[d]].f;for(const k in f)shock+=(ins.beta[k]||0)*f[k]*ins.vol*1.6}
+      const gap=shock*.6+gauss(r)*ins.vol*.15;const o=c*(1+gap);
+      const cl=o*Math.exp(ins.drift+regime+shock*.4+gauss(r)*ins.vol);
+      const hi=Math.max(o,cl)*(1+Math.abs(gauss(r))*ins.vol*.45);const lo=Math.min(o,cl)*(1-Math.abs(gauss(r))*ins.vol*.45);
+      out.push({o,h:hi,l:lo,c:cl,v:Math.round((0.6+r())*(1+Math.abs(shock)*20)*1000)});c=cl}
+    series[ins.s]=out});
+  return{series,ev};
+}
+let SIM=load("icb-sim",null),MK=null,SEL="PTRA";
+function newSim(){SIM={seed:Math.floor(Math.random()*1e9),day:START,cash:10000,pos:[],closed:[],log:[]};save("icb-sim",SIM);MK=genMarket(SIM.seed)}
+function px(s,d){return MK.series[s][d]}
+function equity(){return SIM.cash+SIM.pos.reduce((t,p)=>t+p.q*px(p.s,SIM.day).c,0)}
+const fm=(n,d=2)=>Number(n).toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function sma(arr,n,i){if(i<n-1)return null;let s=0;for(let k=i-n+1;k<=i;k++)s+=arr[k].c;return s/n}
+function rsi(arr,i,n=14){if(i<n)return null;let g=0,l=0;for(let k=i-n+1;k<=i;k++){const d=arr[k].c-arr[k-1].c;if(d>0)g+=d;else l-=d}if(!l)return 100;const rs=g/l;return 100-100/(1+rs)}
+function closePos(p,price,why){const val=p.q*price*(1-COM);SIM.cash+=val;const res=val-p.costo;SIM.closed.unshift({...p,salida:price,dSal:SIM.day,res,pct:res/p.costo*100,why});SIM.pos=SIM.pos.filter(x=>x!==p)}
+function advance(n){
+  for(let k=0;k<n&&SIM.day<DAYS-1;k++){
+    SIM.day++;const d=SIM.day;
+    SIM.pos.slice().forEach(p=>{const b=px(p.s,d);
+      const ins=INSTR.find(i=>i.s===p.s);if(ins.cupon&&d%90===0){const cp=p.q*ins.p0*ins.cupon/4;SIM.cash+=cp;SIM.log.unshift(`Día ${d-START}: cobraste un cupón de US$ ${fm(cp)} de ${p.s}.`)}
+      if(p.stop&&b.l<=p.stop){closePos(p,Math.min(b.o,p.stop),"stop")}
+      else if(p.obj&&b.h>=p.obj){closePos(p,Math.max(b.o,p.obj),"objetivo")}});
+    if(MK.ev[d]!==undefined)SIM.log.unshift(`Día ${d-START}: ${EVENTOS[MK.ev[d]].t}`);
+  }
+  SIM.log=SIM.log.slice(0,40);save("icb-sim",SIM);renderSim();
+}
+function viewSim(){
+  if(!SIM)newSim();else MK=genMarket(SIM.seed);
+  $("#app").innerHTML=`<section style="display:grid;gap:8px"><p class="eyebrow">Práctica aplicada · dinero ficticio</p><h1>Simulador de mercado</h1>
+  <p class="muted" style="max-width:66ch">Un mercado inventado con cinco instrumentos ficticios que reaccionan a noticias como los reales. Empiezas con US$ 10.000 de mentira. Para comprar tienes que escribir tu tesis y fijar stop y objetivo, como haría Pedra. Avanza los días y mira qué pasa.</p></section>
+  <div class="stats" id="kpi"></div>
+  <div class="sim"><div class="panel"><div class="tick" id="tick"></div><canvas id="cv" height="360" aria-label="Gráfico de velas con medias móviles y RSI"></canvas>
+    <p class="note">Velas diarias de los últimos 90 días · línea continua: media de 20 días · línea punteada: media de 50 · panel de abajo: RSI de 14 días (sobre 70 sobrecompra, bajo 30 sobreventa).</p>
+    <div class="row"><button class="btn pri" id="d1">Avanzar 1 día</button><button class="btn" id="d5">Avanzar 1 semana</button><button class="btn" id="d20">Avanzar 1 mes</button><span class="note num" id="dia"></span></div>
+    <div id="news"></div></div>
+  <form class="form" id="buy"><h3>Comprar <span id="b-s"></span></h3>
+    <label>Monto en US$<input id="b-m" type="number" min="50" step="50" value="1000" inputmode="decimal"></label>
+    <div class="row"><label style="flex:1">Stop (−%)<input id="b-st" type="number" min="1" max="50" value="8"></label><label style="flex:1">Objetivo (+%)<input id="b-ob" type="number" min="1" max="200" value="16"></label></div>
+    <label>Tu tesis (por qué compras: técnica, fundamental, macro)<textarea id="b-t" rows="3" placeholder="Ej.: rebota en soporte con RSI en 32, el petróleo sube y la media de 20 da vuelta hacia arriba."></textarea></label>
+    <label class="chk"><input type="checkbox" id="c1"> Tengo plan de salida (stop y objetivo)</label>
+    <label class="chk"><input type="checkbox" id="c2"> La posición no supera el 20 % de la cartera</label>
+    <label class="chk"><input type="checkbox" id="c3"> No compro por impulso ni para recuperar una pérdida</label>
+    <button class="btn pri">Comprar (comisión 0,5 %)</button><p class="err" id="b-e"></p></form></div>
+  <section class="panel"><h3>Posiciones abiertas</h3><div class="tbl" id="pos"></div></section>
+  <section class="panel"><h3>Diario de operaciones cerradas</h3><div class="tbl" id="cer"></div></section>
+  <div class="row"><button class="btn" id="nuevo">Empezar un escenario nuevo</button><span class="note" id="nv"></span></div>`;
+  $("#d1").onclick=()=>advance(1);$("#d5").onclick=()=>advance(5);$("#d20").onclick=()=>advance(20);
+  $("#buy").onsubmit=e=>{e.preventDefault();buy()};
+  let armed=false;$("#nuevo").onclick=()=>{if(!armed&&(SIM.pos.length||SIM.closed.length)){armed=true;$("#nv").textContent="Toca de nuevo para confirmar: se pierde el escenario actual.";return}newSim();viewSim()};
+  renderSim();
+}
+function buy(){
+  const e=$("#b-e");e.textContent="";
+  if(SIM.day>=DAYS-1){e.textContent="El escenario terminó. Empieza uno nuevo.";return}
+  const m=+$("#b-m").value,st=+$("#b-st").value,ob=+$("#b-ob").value,t=$("#b-t").value.trim();
+  if(!(m>=50))return e.textContent="El monto mínimo es US$ 50.";
+  if(m>SIM.cash)return e.textContent=`No te alcanza: tienes US$ ${fm(SIM.cash)} en efectivo.`;
+  if(t.length<25)return e.textContent="Escribe tu tesis con al menos una frase completa: sin tesis no hay operación.";
+  if(!$("#c1").checked||!$("#c2").checked||!$("#c3").checked)return e.textContent="Marca las tres casillas del checklist antes de comprar.";
+  if(m>equity()*.2+0.01)return e.textContent=`Ese monto supera el 20 % de tu cartera (máximo US$ ${fm(equity()*.2)}). Achica la posición.`;
+  if(SIM.pos.length>=6)return e.textContent="Ya tienes 6 posiciones. Cierra alguna antes de abrir otra.";
+  const p=px(SEL,SIM.day).c;const q=m*(1-COM)/p;
+  SIM.cash-=m;SIM.pos.push({s:SEL,q,ent:p,costo:m,dEnt:SIM.day,stop:p*(1-st/100),obj:p*(1+ob/100),tesis:t});
+  $("#b-t").value="";["c1","c2","c3"].forEach(id=>$("#"+id).checked=false);
+  save("icb-sim",SIM);renderSim();
+}
+function renderSim(){
+  const d=SIM.day,eq=equity(),ret=(eq/10000-1)*100;
+  const bh=px("GL5",d).c/px("GL5",START).c*10000;const cta=10000*Math.pow(1+CTA,d-START);
+  $("#kpi").innerHTML=`<div class="stat"><b>US$ ${fm(eq)}</b><span>tu cartera</span></div><div class="stat"><b class="${ret>=0?"up":"down"}">${ret>=0?"+":""}${fm(ret)}%</b><span>resultado</span></div><div class="stat"><b>US$ ${fm(SIM.cash)}</b><span>efectivo</span></div><div class="stat"><b>US$ ${fm(bh)}</b><span>si comprabas el ETF Global 500</span></div><div class="stat"><b>US$ ${fm(cta)}</b><span>cuenta en dólares al 4 % anual</span></div>`;
+  $("#tick").innerHTML=INSTR.map(i=>{const a=px(i.s,d).c,b=px(i.s,d-1).c,ch=(a/b-1)*100;return `<button type="button" aria-pressed="${i.s===SEL}" data-s="${i.s}"><b>${i.s}</b><span class="note">${esc(i.n)}</span><small class="${ch>=0?"up":"down"}">${fm(a)} (${ch>=0?"+":""}${fm(ch)}%)</small></button>`}).join("");
+  $("#tick").querySelectorAll("button").forEach(b=>b.onclick=()=>{SEL=b.dataset.s;renderSim()});
+  const ins=INSTR.find(i=>i.s===SEL);$("#b-s").textContent=`${ins.s} · ${ins.tipo}${ins.cupon?" · paga cupón 5 % anual":""}`;
+  $("#dia").textContent=SIM.day>=DAYS-1?"Fin del escenario: compara tu resultado con las dos referencias.":`Día ${d-START} de ${DAYS-1-START}`;
+  $("#d1").disabled=$("#d5").disabled=$("#d20").disabled=SIM.day>=DAYS-1;
+  $("#news").innerHTML=SIM.log.slice(0,4).map(t=>`<p class="news">${esc(t)}</p>`).join("")||`<p class="note">Las noticias del mercado aparecen acá a medida que avanzas.</p>`;
+  $("#pos").innerHTML=SIM.pos.length?`<table><thead><tr><th>Instrumento</th><th>Entrada</th><th>Actual</th><th>Stop</th><th>Objetivo</th><th>Resultado</th><th></th></tr></thead><tbody>${SIM.pos.map((p,k)=>{const c=px(p.s,d).c,r=p.q*c*(1-COM)-p.costo;return `<tr><td>${p.s} <span class="note">día ${p.dEnt-START}</span></td><td class="num">${fm(p.ent)}</td><td class="num">${fm(c)}</td><td class="num">${fm(p.stop)}</td><td class="num">${fm(p.obj)}</td><td class="num ${r>=0?"up":"down"}">${r>=0?"+":""}${fm(r)}</td><td><button class="btn" data-k="${k}">Vender</button></td></tr>`}).join("")}</tbody></table>`:`<p class="note">No tienes posiciones. Elige un instrumento, analiza el gráfico y escribe tu tesis para comprar.</p>`;
+  $("#pos").querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{closePos(SIM.pos[+b.dataset.k],px(SIM.pos[+b.dataset.k].s,SIM.day).c,"venta manual");save("icb-sim",SIM);renderSim()});
+  $("#cer").innerHTML=SIM.closed.length?`<table><thead><tr><th>Operación</th><th>Días</th><th>Salida por</th><th>Resultado</th><th>Tesis</th></tr></thead><tbody>${SIM.closed.map(c=>`<tr><td>${c.s} ${fm(c.ent)} → ${fm(c.salida)}</td><td class="num">${c.dSal-c.dEnt}</td><td>${esc(c.why)}</td><td class="num ${c.res>=0?"up":"down"}">${c.res>=0?"+":""}${fm(c.res)} (${fm(c.pct,1)}%)</td><td style="white-space:normal;min-width:220px;text-align:left">${esc(c.tesis)}</td></tr>`).join("")}</tbody></table>`:`<p class="note">Cuando cierres una operación queda acá con tu tesis, para que veas qué funcionó y qué no.</p>`;
+  draw();
+}
+function draw(){
+  const cv=$("#cv");if(!cv)return;const css=getComputedStyle(document.documentElement);const C=n=>css.getPropertyValue(n).trim();
+  const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=360;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext("2d");g.scale(dpr,dpr);
+  const arr=MK.series[SEL],end=SIM.day,n=Math.min(90,end+1),from=end-n+1;
+  const top=10,ph=250,rt=ph+28,rh=H-rt-16,padR=54,pw=W-padR-6;
+  let lo=Infinity,hi=-Infinity;for(let i=from;i<=end;i++){lo=Math.min(lo,arr[i].l);hi=Math.max(hi,arr[i].h)}const m=(hi-lo)*.06;lo-=m;hi+=m;
+  const y=v=>top+(hi-v)/(hi-lo)*ph,x=i=>6+(i-from+.5)*pw/n,bw=Math.max(1.5,pw/n*.6);
+  g.font="11px "+C("--f-num");g.fillStyle=C("--muted");g.strokeStyle=C("--grid");g.lineWidth=1;
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;const yy=y(v);g.beginPath();g.moveTo(6,yy);g.lineTo(6+pw,yy);g.stroke();g.fillText(fm(v),W-padR+4,yy+4)}
+  for(let i=from;i<=end;i++){const b=arr[i],up=b.c>=b.o;g.strokeStyle=g.fillStyle=up?C("--up"):C("--down");g.beginPath();g.moveTo(x(i),y(b.h));g.lineTo(x(i),y(b.l));g.stroke();const y1=y(Math.max(b.o,b.c)),y2=y(Math.min(b.o,b.c));g.fillRect(x(i)-bw/2,y1,bw,Math.max(1,y2-y1))}
+  [[20,[]],[50,[4,3]]].forEach(([p,dash])=>{g.setLineDash(dash);g.strokeStyle=C("--accent");g.lineWidth=2;g.beginPath();let st=false;for(let i=from;i<=end;i++){const v=sma(arr,p,i);if(v==null)continue;st?g.lineTo(x(i),y(v)):g.moveTo(x(i),y(v));st=true}g.stroke()});g.setLineDash([]);
+  SIM.pos.filter(p=>p.s===SEL).forEach(p=>{[[p.ent,C("--muted")],[p.stop,C("--down")],[p.obj,C("--up")]].forEach(([v,c])=>{if(v<lo||v>hi)return;g.strokeStyle=c;g.setLineDash([2,3]);g.beginPath();g.moveTo(6,y(v));g.lineTo(6+pw,y(v));g.stroke()});g.setLineDash([])});
+  // RSI
+  const ry=v=>rt+(100-v)/100*rh;g.strokeStyle=C("--grid");[30,70].forEach(v=>{g.beginPath();g.moveTo(6,ry(v));g.lineTo(6+pw,ry(v));g.stroke();g.fillStyle=C("--muted");g.fillText(v,W-padR+4,ry(v)+4)});
+  g.strokeStyle=C("--ink");g.lineWidth=1.5;g.beginPath();let s2=false;for(let i=from;i<=end;i++){const v=rsi(arr,i);if(v==null)continue;s2?g.lineTo(x(i),ry(v)):g.moveTo(x(i),ry(v));s2=true}g.stroke();
+  const rv=rsi(arr,end);g.fillStyle=C("--muted");g.fillText("RSI "+(rv==null?"–":fm(rv,0)),8,rt-6);
+}
+window.addEventListener("resize",()=>{if(location.hash==="#simulador")draw()});
+new MutationObserver(()=>{if(location.hash==="#simulador")draw()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+boot();
+</script>
+</body></html>
